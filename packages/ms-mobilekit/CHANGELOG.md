@@ -1,5 +1,14 @@
 # Changelog — ms-mobilekit
 
+## [1.5.1] — 2026-12-01
+
+**Report a problem**, from the AirVibe Cellular 0.7.7 test on a tablet:
+
+- **What they did:** a step from an earlier day carries its date (YYYY-MM-DD)
+  before its time. An app left open overnight showed yesterday's 16:49 above
+  today's 13:37 with no date, so the list looked out of order. Today's steps
+  read as before.
+
 ## [1.5.0] — 2026-11-25
 
 **Sign-in buttons**, for every app that offers single sign-on (airvibe-cellular-mobile-app#19):
