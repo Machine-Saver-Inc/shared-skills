@@ -27,6 +27,14 @@ const RING = 40;
 const _trail = [];
 let _dropped = 0;
 const clock = (ms) => { try { return new Date(ms).toTimeString().slice(0, 8); } catch (e) { return ''; } };
+// An app left open overnight keeps its trail. A step from an earlier day carries its date, or
+// yesterday's 16:49 reads as if it came after today's 13:37 (AirVibe Cellular 0.7.7, 2026-12-01).
+const day = (ms) => {
+  try {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  } catch (e) { return ''; }
+};
 export const trail = {
   push(kind, label) {
     const last = _trail[_trail.length - 1];
@@ -35,7 +43,10 @@ export const trail = {
     _trail.push({ kind, label, count: 1, at: Date.now() });
     if (_trail.length > RING) { _trail.shift(); _dropped++; }
   },
-  lines() { return _trail.map(e => `${clock(e.at)} ${e.kind} ${e.label}${e.count > 1 ? ` ×${e.count}` : ''}`.trim()); },
+  lines() {
+    const today = day(Date.now());
+    return _trail.map(e => `${day(e.at) === today ? '' : day(e.at) + ' '}${clock(e.at)} ${e.kind} ${e.label}${e.count > 1 ? ` ×${e.count}` : ''}`.trim());
+  },
   get dropped() { return _dropped; },
   clear() { _trail.length = 0; _dropped = 0; },
 };
