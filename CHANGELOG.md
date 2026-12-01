@@ -4,6 +4,13 @@ Both things in this repository carry a version. They move together: a change to
 the shell bumps `ms-appkit`, and bumps `ms-desktop-app` as well when it changes
 what the skill says.
 
+## 2026-12-01 - Dated steps in a report
+
+### ms-mobilekit 1.5.1
+
+- **`src/kit.js`**: `trail.lines()` puts the date (YYYY-MM-DD) before the time
+  of any step from an earlier day than today; today's steps read as before.
+
 ## 2026-11-25 - Sign-in buttons for every app
 
 ### ms-mobilekit 1.5.0

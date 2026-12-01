@@ -144,3 +144,19 @@ test('three kinds, and the words for Done and the signed-in email come from the 
   assert.deepEqual(form.kinds.map(k => k.value), ['bug', 'improvement', 'question']);
   assert.ok(form.wording.done && form.wording.email_signed_in.includes('{email}'));
 });
+
+test('a step from an earlier day carries its date, so an app left open overnight reads in order', () => {
+  trail.clear();
+  const realNow = Date.now;
+  const y = new Date(); y.setDate(y.getDate() - 1); y.setHours(16, 49, 0, 0);
+  try {
+    Date.now = () => y.getTime();
+    trail.push('opened', 'Learn');
+  } finally { Date.now = realNow; }
+  trail.push('pressed', 'Help');
+  const ymd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  const [first, second] = trail.lines();
+  assert.equal(first, `${ymd} 16:49:00 opened Learn`);
+  assert.match(second, /^\d\d:\d\d:\d\d pressed Help$/);
+  trail.clear();
+});
