@@ -310,7 +310,28 @@ export function checkUpdateFeed(root) {
   return errs;
 }
 
-export const CHECKS = { checkVersion, checkChangelog, checkButtons, checkShell, checkIcons, checkNative, checkNetwork, checkCI, checkReadme, checkSimulator, checkManifest, checkSupportEmail, checkTemplateDrift, checkReportForm, checkUpdateFeed, checkSignIn };
+// ---- 17. the header holds no theme control; Appearance is on More ----
+// The theme button held the top-right corner of every screen for a setting people choose once
+// (shared-skills#66). The rule: nothing in .ms-top is a theme control, no page still carries the
+// old data-ms-theme hook, and the app offers the kit's Appearance control (System, Light, Dark)
+// somewhere, so the choice is not lost with the button. The corner is the optional
+// .ms-header-action slot, which an app fills with headerAction() or leaves empty.
+export function checkHeader(root) {
+  const errs = [];
+  const pages = walk(join(root, 'www'), ['.html']);
+  for (const f of pages) {
+    const html = read(f);
+    for (const m of html.matchAll(/<header\b[^>]*class="[^"]*\bms-top\b[^"]*"[^>]*>([\s\S]*?)<\/header>/g)) {
+      if (/data-ms-theme|data-ms-appearance|data-mark="theme"/.test(m[1])) errs.push(`${f}: the header (.ms-top) holds a theme control — the choice lives on More (a [data-ms-appearance] element, filled by the shell)`);
+    }
+    if (/data-ms-theme\b/.test(html)) errs.push(`${f}: data-ms-theme is the old header button's hook — remove the button and put <div data-ms-appearance></div> on More`);
+  }
+  const js = walk(join(root, 'www/js'), ['.js']).map(read).join('\n');
+  if (!pages.some(f => /data-ms-appearance\b/.test(read(f))) && !/\bappearance\s*\(/.test(js)) errs.push('no Appearance control — put <div data-ms-appearance></div> on More (or call the kit\'s appearance()), so System / Light / Dark can still be chosen');
+  return errs;
+}
+
+export const CHECKS = { checkVersion, checkChangelog, checkButtons, checkShell, checkIcons, checkNative, checkNetwork, checkCI, checkReadme, checkSimulator, checkManifest, checkSupportEmail, checkTemplateDrift, checkReportForm, checkUpdateFeed, checkSignIn, checkHeader };
 export { checkSignIn };
 
 export function runAll(root) {

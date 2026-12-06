@@ -4,6 +4,33 @@ Both things in this repository carry a version. They move together: a change to
 the shell bumps `ms-appkit`, and bumps `ms-desktop-app` as well when it changes
 what the skill says.
 
+## 2026-12-06 - The theme choice moves to More; the header corner is a slot
+
+From issue #66 (Leo, 2026-12-03; slot name and size from the second AirVibe
+Cellular UI review, 2026-12-04).
+
+### ms-mobilekit 1.6.0
+
+- **`src/kit.js`**: `appearance()` draws the System / Light / Dark control and
+  `shell()` puts it in any `[data-ms-appearance]` element; `applyTheme()` and
+  `storedTheme()` apply and read the stored choice, and `shell()` applies it at
+  start. `headerAction(node)` fills or empties the `.ms-header-action` slot.
+  `theme(button)` is kept for one version for pages not changed yet.
+- **`src/kit.css`**: `.ms-header-action` (44 × 44 px minimum, hidden when
+  empty) and `.ms-appearance` / `.ms-seg`.
+- **`tools/ui_gate.cjs`**: the 44 px check also measures what is in the header
+  slot.
+- **`housekeeping/index.mjs`**: house rule 17, `checkHeader` — no theme control
+  in the header, no `data-ms-theme`, and the Appearance control is offered.
+- **`template/www/index.html`**: the header button is gone; the slot and the
+  Appearance control are in.
+
+### ms-mobile-app 1.4.0
+
+- §0 and §1 (the frame): the top bar's right corner is the optional
+  `ms-header-action` slot; the theme choice is Appearance on More.
+- §1 (where things live), §2 (the register) and the rules table follow.
+
 ## 2026-12-01 - Dated steps in a report
 
 ### ms-mobilekit 1.5.1

@@ -5,7 +5,7 @@ description: "Scaffold, build, release and maintain any Machine Saver iPhone/And
 
 # Machine Saver mobile applications
 
-**Skill version 1.3.0.** Published at `github.com/Machine-Saver-Inc/shared-skills`,
+**Skill version 1.4.0.** Published at `github.com/Machine-Saver-Inc/shared-skills`,
 alongside **`ms-mobilekit`** — the JavaScript package that *is* the shell this
 skill describes. It is the mobile counterpart of `ms-desktop-app` **2.8.0** and
 follows its section numbers, so a reader of one knows where to look in the
@@ -81,7 +81,7 @@ sweep in shared-skills moves it and runs the house rules (desktop skill §13).
 <!-- www/index.html -->
 <link rel="stylesheet" href="vendor/ms-mobilekit/kit.css">
 <div class="ms-shell"><div class="ms-phone">
-  <header class="ms-top">…<button class="btn" data-mark="theme" data-ms-theme>Auto</button></header>
+  <header class="ms-top">…<div class="ms-header-action"></div></header>
   <main class="ms-main">
     <section class="ms-screen" data-screen="home" data-title="Home">…</section>
   </main>
@@ -93,6 +93,9 @@ sweep in shared-skills moves it and runs the house rules (desktop skill §13).
 </div></div>
 <script type="module" src="js/app.js"></script>
 ```
+
+The More screen carries `<div data-ms-appearance></div>`; the shell fills it with
+the Appearance control (System, Light, Dark).
 
 ```js
 // www/js/app.js — the whole entry point
@@ -116,12 +119,22 @@ The contract `ms-mobilekit` implements. **Do not reimplement any of it.**
 - One column, `max-width: 430px`, centred and framed as a phone on a wide screen
   (so the same page is a usable desktop preview and a usable store screenshot).
 - A **top bar** on every screen: app name or the current screen's title on the
-  left, the theme button on the right. Nothing else; it is not a toolbar.
+  left. The right corner is one optional slot, `<div class="ms-header-action"></div>`,
+  written with nothing between its tags. An app fills it with `headerAction(node)`
+  with one control that belongs to what the person is doing now (AirVibe
+  Cellular: the count of records that wait to be sent), or leaves it empty;
+  empty, it takes no room. Whatever goes in is at least 44 × 44 px, and the UI
+  gate measures it. It is not a toolbar: one control, and never a setting.
+  **No theme button in the header** (kit 1.6.0, shared-skills#66): it held the
+  best corner of every screen for a choice people make once. House rule 17.
 - `viewport-fit=cover` and safe-area insets on `:root`, the sticky top bar and
   the tab bar. A page that ignores this draws under the notch and the home bar.
 - **A tab bar on every screen**, 3–5 tabs, **the last one always *More***.
 - Light and dark: tokens on `:root`, redefined under `prefers-color-scheme` and
-  under `[data-theme]`. The theme button cycles Auto / Light / Dark and remembers.
+  under `[data-theme]`. The choice is **Appearance** on the More tab: System,
+  Light or Dark, drawn by the kit's `appearance()` in any `[data-ms-appearance]`
+  element. The shell applies the stored choice at start, so it holds after a
+  restart.
 
 ### The signature — the family's footer
 
@@ -194,7 +207,7 @@ yellow text on white does not pass; the gate catches it.
 | Settings | `localStorage`, via `settings(key, defaults)`; `export()` goes into every report |
 | Results and outputs | the share sheet (`navigator.share`), or a Files/Documents plugin when native |
 | What the app last saw | in memory, handed to the report as `lastSeen` |
-| Theme | `localStorage` `ms-theme` |
+| Appearance (theme) | `localStorage` `ms-theme`: `auto` (System), `light` or `dark` |
 
 ### Always present
 
@@ -238,7 +251,7 @@ mobile set: `home`, `nfc`, `sound`, `play`, `share`, `camera`, `bluetooth`,
 | **Try again** | retry the failed read | `retry` | `rotate-cw` | primary |
 | **Read again** | start another read | `nfc` | `nfc` | primary |
 | **Open the store** | go to the listing | `store` | `store` | secondary |
-| **Auto / Light / Dark** | theme | `theme` | `sun-moon` | secondary |
+| **System** · **Light** · **Dark** | Appearance, on More; the chosen one is shown pressed | none | n/a | secondary, from `appearance()` |
 
 ### How to add a button
 
@@ -687,9 +700,9 @@ account.)
 ```
 shared-skills/
 ├─ skills/ms-desktop-app/SKILL.md     desktop, 2.5.0
-├─ skills/ms-mobile-app/SKILL.md      this file, 1.3.0
+├─ skills/ms-mobile-app/SKILL.md      this file, 1.4.0
 ├─ packages/ms-appkit/                the desktop shell (Python)
-└─ packages/ms-mobilekit/             the mobile shell (JavaScript), 1.3.0
+└─ packages/ms-mobilekit/             the mobile shell (JavaScript), 1.6.0
    ├─ src/                            kit.css, kit.js, report.js, update.js (feed, automatic check, install), settings.js, icons/
    ├─ housekeeping/index.mjs          the checks
    ├─ tools/                          vendor_kit, apply_native, ui_gate, static, release_notes, version_check, publish_feed
@@ -725,7 +738,8 @@ A lesson that applies to both gets a check in both.
 | Copied template files carry the kit's current marker (`checkTemplateDrift`) | a lesson added to the template reached no existing app |
 | README has the four header sections and shows screenshots | the family's repos look alike |
 | Status examples ship in the app | every state reachable without hardware |
-| UI gate: no horizontal scroll, no clipping, ≥ 4.5:1 contrast, ≥ 44 px targets, 7 widths × 2 themes | gloves, sunlight, review rejections |
+| UI gate: no horizontal scroll, no clipping, ≥ 4.5:1 contrast, ≥ 44 px targets (buttons, tabs, links and whatever is in the header slot), 7 widths × 2 themes | gloves, sunlight, review rejections |
+| No theme control in the header, no `data-ms-theme` hook, and the Appearance control is offered (`checkHeader`) | the theme button held the top-right corner of every screen for a setting chosen once |
 | Sign-in buttons come from `mountSignIn`; no hand-made "Continue with …" button | AirVibe Cellular drew its own Google/Microsoft buttons and had no Apple |
 
 Still yours: read a CI run to completion, look at the screenshots, tell the

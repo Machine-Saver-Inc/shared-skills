@@ -43,6 +43,11 @@ p { margin: 0; }
 .ms-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--ms-line); position: sticky; top: env(safe-area-inset-top, 0px); background: var(--ms-panel); z-index: 3; min-height: 60px; }
 .ms-top .ms-title { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
 .ms-top .ms-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The one optional control in the top-right corner (headerAction). Empty, it takes no room.
+   Write the slot with nothing between its tags, or :empty does not match. */
+.ms-header-action { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: var(--ms-tap); min-height: var(--ms-tap); }
+.ms-header-action:empty { display: none; }
+.ms-header-action > * { min-width: var(--ms-tap); min-height: var(--ms-tap); }
 .ms-main { flex: 1; padding: 20px 16px 110px; display: flex; flex-direction: column; gap: 18px; }
 .ms-screen { display: none; flex-direction: column; gap: 18px; }
 .ms-screen.on { display: flex; }
@@ -65,6 +70,14 @@ p { margin: 0; }
 .btn svg.ms-icon { width: 20px; height: 20px; flex: none; }
 .ms-icon { stroke: currentColor; fill: none; }
 .ms-row { display: flex; gap: 10px; flex-wrap: wrap; } .ms-row > .btn { flex: 1 1 140px; }
+
+/* ---- appearance: System / Light / Dark on the More tab (appearance()) ---- */
+.ms-appearance { display: flex; flex-direction: column; gap: 8px; }
+.ms-appearance-label { font-weight: 600; }
+.ms-seg { display: flex; gap: 8px; }
+.ms-seg > .btn { flex: 1 1 0; min-width: var(--ms-tap); padding: 0 8px; }
+.ms-seg > .btn[aria-pressed="true"] { background: var(--ms-ink); border-color: var(--ms-ink); color: var(--ms-panel); }
+.ms-seg > .btn[aria-pressed="true"]:hover { background: var(--ms-ink); }
 
 /* ---- action bar: Back LEFT, forward RIGHT, the helper is the only place this is decided ---- */
 .ms-actions { display: flex; gap: 10px; align-items: center; }

@@ -19,8 +19,8 @@ reproducible build.
 
 | | |
 | --- | --- |
-| `src/kit.css` | tokens, the three button roles with every state, shell layout, tab bar, signature, banner |
-| `src/kit.js` | `shell`, `screens`, `button/primary/danger`, `actionBar`, `signature`, `banner`, `theme`, `trail`, `icon` |
+| `src/kit.css` | tokens, the three button roles with every state, shell layout, the header slot, tab bar, signature, banner, the Appearance control |
+| `src/kit.js` | `shell`, `screens`, `button/primary/danger`, `actionBar`, `signature`, `banner`, `appearance`, `headerAction`, `trail`, `icon` |
 | `src/report.js` | `openReport`, `sendReport`, `buildReport`, `acceptFiles`, `filesFromPaste`; the form is `report_form.json` |
 | `src/update.js` | `feedUrl`, `checkForUpdate`, `watchForUpdates`, `installUpdate`, `describeOutcome`, `compareVersions`, `explainNetworkError` |
 | `src/settings.js` | `settings(key, defaults)` with `export()` for reports |

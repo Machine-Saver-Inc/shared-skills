@@ -6,7 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkCI, checkManifest, checkSupportEmail, checkTemplateDrift, checkReportForm, checkUpdateFeed, checkNative, FAMILY_SUPPORT_EMAIL, TEMPLATE_VERSION } from '../housekeeping/index.mjs';
+import { checkCI, checkManifest, checkSupportEmail, checkTemplateDrift, checkReportForm, checkUpdateFeed, checkNative, checkHeader, FAMILY_SUPPORT_EMAIL, TEMPLATE_VERSION } from '../housekeeping/index.mjs';
 
 const kit = join(dirname(fileURLToPath(import.meta.url)), '..');
 const template = join(kit, 'template');
@@ -136,5 +136,24 @@ test('the app checks for updates by itself from the store feed, can install one,
     assert.ok(checkUpdateFeed(root).some((e) => e.includes('never uploads latest.json')));
     rmSync(rel);
     assert.ok(checkUpdateFeed(root).some((e) => e.includes('release.yml is missing')));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('the header holds no theme control, and Appearance is offered on More', () => {
+  const root = copy(); const page = join(root, 'www/index.html');
+  try {
+    assert.deepEqual(checkHeader(root), []);
+    // the pre-1.6.0 page: the button in the header, nothing on More
+    edit(page, '<div class="ms-header-action"></div>', '<button class="btn" data-mark="theme" data-ms-theme>Auto</button>');
+    edit(page, '<div data-ms-appearance></div>', '');
+    const errs = checkHeader(root);
+    assert.ok(errs.some((e) => e.includes('header (.ms-top) holds a theme control')));
+    assert.ok(errs.some((e) => e.includes('data-ms-theme is the old header button')));
+    assert.ok(errs.some((e) => e.includes('no Appearance control')));
+    // an app may draw the control from its own code instead of the page
+    edit(page, '<button class="btn" data-mark="theme" data-ms-theme>Auto</button>', '<div class="ms-header-action"></div>');
+    assert.ok(checkHeader(root).some((e) => e.includes('no Appearance control')));
+    writeFileSync(join(root, 'www/js/more.js'), "document.getElementById('settings').append(appearance());\n");
+    assert.deepEqual(checkHeader(root), []);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

@@ -1,6 +1,6 @@
 // ms-mobilekit — the shell. An app imports this and never rebuilds any of it.
 //
-//   import { shell, button, actionBar, icon, trail } from 'ms-mobilekit';
+//   import { shell, button, actionBar, icon, trail, appearance, headerAction } from 'ms-mobilekit';
 //
 // No framework, no build step: ES modules served from www/. The kit is loaded
 // into www/vendor/ms-mobilekit by `tools/vendor_kit.mjs` so the app ships
@@ -138,14 +138,57 @@ export function banner({ version, onWhatsNew, onUpdate, onLater }) {
   return el;
 }
 
-// ---------- theme: Auto / Light / Dark, remembered per device ----------
-export function theme(btn, key = 'ms-theme') {
-  const html = document.documentElement; const order = ['auto', 'light', 'dark']; let cur = 'auto';
-  try { cur = localStorage.getItem(key) || 'auto'; } catch (e) {}
-  const apply = () => { if (cur === 'auto') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', cur);
-    btn.textContent = cur[0].toUpperCase() + cur.slice(1); btn.setAttribute('aria-label', 'Theme: ' + cur); };
-  btn.addEventListener('click', () => { cur = order[(order.indexOf(cur) + 1) % 3]; try { localStorage.setItem(key, cur); } catch (e) {} apply(); });
+// ---------- appearance: System / Light / Dark, remembered per device ----------
+// The choice lives on the More tab, not in the header (shared-skills#66): it held the most
+// prominent corner of every screen for a setting people choose once. The shell applies the stored
+// choice at start, so it holds after a restart whether or not the control is on screen.
+// The stored word for System stays 'auto', so a choice made before 1.6.0 is kept.
+const THEME_KEY = 'ms-theme';
+export const APPEARANCES = [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark']];
+const known = (v) => APPEARANCES.some(a => a[0] === v);
+export function storedTheme(key = THEME_KEY) {
+  let v = null; try { v = localStorage.getItem(key); } catch (e) {}
+  return known(v) ? v : 'auto';
+}
+export function applyTheme(value = storedTheme(), { key = THEME_KEY, save = false } = {}) {
+  const cur = known(value) ? value : 'auto'; const html = document.documentElement;
+  if (cur === 'auto') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', cur);
+  if (save) { try { localStorage.setItem(key, cur); } catch (e) {} }
+  return cur;
+}
+// The control an app shows on More: one labelled row, three buttons, the chosen one pressed.
+export function appearance({ key = THEME_KEY, label = 'Appearance' } = {}) {
+  const el = document.createElement('div'); el.className = 'ms-appearance'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', label);
+  const name = document.createElement('span'); name.className = 'ms-appearance-label'; name.textContent = label;
+  const seg = document.createElement('div'); seg.className = 'ms-seg';
+  const buttons = APPEARANCES.map(([value, text]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.appearance = value; b.textContent = text;
+    b.addEventListener('click', () => { applyTheme(value, { key, save: true }); show(); trail.push('pressed', `${label}: ${text}`); });
+    seg.appendChild(b); return b;
+  });
+  const show = () => { const cur = storedTheme(key); for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.appearance === cur)); };
+  show(); el.append(name, seg);
+  return el;
+}
+// Before 1.6.0 the header carried one button that cycled Auto / Light / Dark. Kept so a page that
+// still has it keeps working while it moves to appearance(); house rule 17 fails that page's build.
+export function theme(btn, key = THEME_KEY) {
+  const order = APPEARANCES.map(a => a[0]); let cur = storedTheme(key);
+  const apply = () => { applyTheme(cur, { key }); btn.textContent = cur[0].toUpperCase() + cur.slice(1); btn.setAttribute('aria-label', 'Theme: ' + cur); };
+  btn.addEventListener('click', () => { cur = order[(order.indexOf(cur) + 1) % 3]; applyTheme(cur, { key, save: true }); apply(); });
   apply();
+}
+
+// ---------- header action: the one optional control in the top-right corner ----------
+// The page carries an empty <div class="ms-header-action"></div> in .ms-top. An app fills it with
+// one control that belongs to what the person is doing (a count of records waiting, a torch), or
+// leaves it empty; empty, it takes no room. Whatever goes in is at least 44 x 44 px (kit.css, and
+// the UI gate measures it). It is not a toolbar: one control, replaced whole.
+export function headerAction(node) {
+  const slot = document.querySelector('.ms-top .ms-header-action');
+  if (!slot) throw new Error('headerAction: the page has no .ms-header-action slot in .ms-top');
+  if (node) slot.replaceChildren(node); else slot.replaceChildren();
+  return slot;
 }
 
 // ---------- the app's identity, for the kit's own dialogs (the report needs the slug) ----------
@@ -157,7 +200,9 @@ export function shell({ app, version, home = 'home', slug, visibility }) {
   document.querySelectorAll('.ms-tab[data-go]').forEach(t => t.addEventListener('click', () => screens.go(t.dataset.go)));
   document.querySelectorAll('[data-go]:not(.ms-tab)').forEach(el => el.addEventListener('click', () => screens.go(el.dataset.go)));
   enhance();
-  const t = document.querySelector('[data-ms-theme]'); if (t) theme(t);
+  applyTheme();                                   // the stored choice, with or without a control on screen
+  document.querySelectorAll('[data-ms-appearance]').forEach(el => el.replaceChildren(appearance()));
+  const t = document.querySelector('[data-ms-theme]'); if (t) theme(t);   // pre-1.6.0 pages only
   document.querySelectorAll('[data-ms-version]').forEach(el => el.textContent = version);
   document.title = `${app}`;
   screens.home = home;
