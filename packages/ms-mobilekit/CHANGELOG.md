@@ -1,5 +1,33 @@
 # Changelog — ms-mobilekit
 
+## [1.6.0] — 2026-12-06
+
+**The theme choice moves from the header to the More tab**, for every Machine
+Saver mobile app (shared-skills#66, decided 2026-12-03 after the AirVibe
+Cellular UI review):
+
+- **Appearance on More:** `appearance()` draws one row with three buttons,
+  **System**, **Light** and **Dark**; the chosen one is shown pressed. The
+  shell puts it in any `[data-ms-appearance]` element. The shell also applies
+  the stored choice at start, so the choice holds after a restart. A choice
+  made with the old header button is kept (`auto` now reads System).
+- **The header corner is a slot:** `<div class="ms-header-action"></div>` in
+  `.ms-top`. `headerAction(node)` puts one control in it; `headerAction()`
+  empties it. Empty, it takes no room. Whatever is in it is drawn at 44 × 44 px
+  or more, and the UI gate now measures it with the buttons, tabs and links.
+- **House rule 17, `checkHeader`:** a build fails if the header holds a theme
+  control, if a page still carries the old `data-ms-theme` hook, or if the app
+  offers no Appearance control.
+- **Template:** no button in the header, the empty slot in its place, and
+  Appearance in the Settings card on More.
+
+**What an app does when it takes this version:** remove the
+`<button … data-ms-theme>` from the header, add
+`<div class="ms-header-action"></div>` there if it wants the corner, and add
+`<div data-ms-appearance></div>` to its More screen. `theme(button)` still
+works for one more version, so a page that is not changed yet does not break
+on the phone; its house-rules test fails until it is changed.
+
 ## [1.5.1] — 2026-12-01
 
 **Report a problem**, from the AirVibe Cellular 0.7.7 test on a tablet:
